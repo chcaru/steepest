@@ -1,0 +1,4 @@
+H138: observational metric probe
+=== verdict ===
+P1  NOT GRADED  whole-state observation control
+P2  NOT GRADED  probe/control seed set incomplete

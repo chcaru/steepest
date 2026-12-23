@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use these experiments or results, please cite the accompanying research note."
+type: software
+title: "steepest"
+authors:
+  - family-names: Caruso
+    given-names: Chris
+version: 1.0.0
+date-released: 2026-12-23
+license: MIT
+repository-code: "https://github.com/chcaru/steepest"
+preferred-citation:
+  type: report
+  title: "Preconditioning Muon at the SVD limit"
+  authors:
+    - family-names: Caruso
+      given-names: Chris
+  year: 2026
+  month: 12
+  url: "https://github.com/chcaru/steepest/releases/tag/v1.0.0"
+  notes: "Research note. Version 1.0.0."

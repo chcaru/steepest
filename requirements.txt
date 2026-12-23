@@ -1,0 +1,5 @@
+# Training dependencies. The paper audit uses only the Python standard library.
+# torch is intentionally unpinned as to build: install the CUDA build that matches your driver.
+# Measured on torch 2.11.0+cu128, CUDA 12.8, RTX 5090 (compute capability 12.0).
+torch>=2.6
+numpy>=1.26

@@ -1,0 +1,47 @@
+{
+  "stage": "H138",
+  "study": "publication-h138",
+  "schema": "h138-v1",
+  "title": "Observe the incumbent metric without changing its update",
+  "status": "preregistered; GPU NOT RUN during preparation",
+  "harness": "gpt-6L-384d-6h-text8-char-seq256-bs48",
+  "seed_set": [138001,138002,138101,138102,138103,138104],
+  "design": {
+    "control_seeds": [138001,138002],
+    "probe_seeds": [138101,138102,138103,138104],
+    "steps": 9600,
+    "spec": "wd:0.05:mp:32:b2:0.98:eqns:m:ema:0.75:ns4",
+    "lr": 0.0075,
+    "lr_a": 0.006,
+    "schedule": "lin; 5% step warmup",
+    "control_steps": 128,
+    "marks": [1200,4800,9600],
+    "priority": "Controls first. Diagnostic runs after the H139 confirmation, or after an incomplete tuning stage if time remains. No performance claim is made from instrumented timings."
+  },
+  "measurables": ["whole_state_mismatch_count","median_final_rho_reference_distance"],
+  "predictions": [
+    {
+      "id": "P1",
+      "text": "The passive observer leaves the full training state and RNG unchanged at matched steps.",
+      "statistic": "whole_state_mismatch_count",
+      "measured_by": "Compare every model, main optimizer and auxiliary optimizer state tensor/value, optimizer counters, and CPU/CUDA RNG after 128 steps with and without observation; count mismatched seed pairs.",
+      "seed_set": [138001,138002],
+      "threshold": 0,
+      "direction": "equivalence",
+      "decision": "CONFIRMED only when both seed pairs are exactly equal. Any mismatch is REFUTED and prevents all further GPU cells. An absent/failed control is NOT GRADED."
+    },
+    {
+      "id": "P2",
+      "text": "The incumbent's median metric ratio is within 20% of the conditional IID noise reference at the final checkpoint.",
+      "statistic": "median_final_rho_reference_distance",
+      "measured_by": "For each seed, abs(median across all row and column coordinates of EMA_0.98[u^2]/EMA_0.98[g^2], divided by the finite-time EMA of Nesterov IID variance gains, minus 1); then median across all four seeds. Coordinate pooling is descriptive, not independent replication.",
+      "seed_set": [138101,138102,138103,138104],
+      "threshold": 0.2,
+      "direction": "less",
+      "decision": "CONFIRMED at <=0.2, REFUTED otherwise; NOT GRADED if either control fails or the full probe seed set is absent. Report all per-seed values, quantiles and layers, not just this summary."
+    }
+  ],
+  "interpretation": "This replaces H134's intervened snr0.25 trajectory. The reference assumes independent stationary gradient noise. Closeness cannot identify true SNR, prove zero signal, or establish a causal mechanism. No new optimizer or novelty claim.",
+  "driver": "experiments/publication_campaign.py",
+  "observer": "experiments/h138_probe.py"
+}

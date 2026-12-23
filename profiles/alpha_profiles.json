@@ -1,0 +1,14 @@
+{
+  "_comment": [
+    "Per-role equilibration exponents, all averaging 0.75 across the",
+    "four roles so policies are compared at matched mean alpha. Keys",
+    "are matrix ROLE (second-to-last dotted component of the",
+    "parameter name, e.g. blocks.3.qkv.weight -> qkv). Derived from",
+    "STEADY-mean relF at alpha=0.75 on block 3 of",
+    "runs/momenta/eqns_m_inst_0.75_seed0 and applied to all blocks;",
+    "see docs/research-program.md F119."
+  ],
+  "flat": {"down": 0.7500, "proj": 0.7500, "qkv": 0.7500, "up": 0.7500},
+  "equal": {"down": 0.5434, "proj": 1.2832, "qkv": 0.5869, "up": 0.5866},
+  "anti": {"down": 0.9159, "proj": 0.3878, "qkv": 0.8479, "up": 0.8484}
+}

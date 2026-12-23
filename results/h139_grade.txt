@@ -1,0 +1,15 @@
+H139: prospective matched-wall confirmation
+=== verdict ===
+P1  NOT GRADED  confirmation incomplete; no inference from partial seeds
+P2  NOT GRADED  confirmation incomplete; no inference from partial seeds
+P3  NOT GRADED  confirmation incomplete; no inference from partial seeds
+P4  NOT GRADED  confirmation incomplete; no inference from partial seeds
+
+{
+  "complete": false,
+  "counts": {
+    "muon": 0,
+    "candidate": 0
+  },
+  "validation_error": null
+}

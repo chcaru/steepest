@@ -1,0 +1,81 @@
+{
+  "stage": "H139",
+  "study": "publication-h139",
+  "schema": "h139-v1",
+  "title": "Fresh-seed confirmation at equal synchronized training wall time",
+  "status": "preregistered; GPU NOT RUN during preparation",
+  "harness": "gpt-6L-384d-6h-text8-char-seq256-bs48",
+  "seed_set": [139001,139002,139101,139102,139103,139104,139105,139106,139107,139108],
+  "design": {
+    "not_before": "2026-11-08T09:00:00Z",
+    "stop_at": "2026-11-08T18:00:00Z",
+    "corpus": "data/text8",
+    "budget_seconds": 240,
+    "tuning_seeds": [139001,139002],
+    "confirmation_seeds": [139101,139102,139103,139104,139105,139106,139107,139108],
+    "order_seed": 20261108,
+    "initial_grids": {
+      "muon": {"lr": [0.0045,0.009,0.018],"lr_a": [0.006,0.012,0.024]},
+      "candidate": {"lr": [0.00375,0.0075,0.015],"lr_a": [0.003,0.006,0.012]}
+    },
+    "initial_wd": 0.05,
+    "initial_muon_ns": 5,
+    "extension_factor": 2,
+    "max_tuning_rounds": 4,
+    "muon_ns_grid": [3,4,5],
+    "confirmation_reserve_seconds": 5760,
+    "probe_reserve_seconds": 3600,
+    "selection": "Two-seed mean validation loss. Start with each arm's 3x3 matrix/auxiliary LR grid. Then test half/current/double on LR, auxiliary LR and weight decay, conditional on the current best config, plus Muon NS3/4/5. Move to the best measured neighbor and repeat all axes. Select only if both arms have strict interior continuous-coordinate minima and no better tested NS neighbor. Save the measured profiles and freeze selected.json before confirmation. A local conditional bracket is not a global optimum; candidate beta2=0.98, alpha=0.75, refresh=32, NS4 remain fixed incumbent choices.",
+    "incomplete_rule": "Never shorten a cell, weaken brackets, change seeds or select on confirmation data. If a full next tuning round plus the confirmation reserve does not fit, stop H139 with NOT GRADED. H138 diagnostics may still run. No optional stopping on a favorable partial seed set.",
+    "timing": "240 s inside a warmed training loop, synchronizing after each complete step. Include forward/backward, both optimizers, zero_grad, data draws, schedule updates and synchronization. Allow <=0.5% final-step overshoot. Wall-linear schedule with first 5% warmup, first multiplier 1e-6. Warmup, setup and evaluation are separately recorded outside the training budget; this is not an end-to-end deployment speed claim.",
+    "validation": "text8[90M:95M], fixed20240115x120; unchanged historical evaluation instrument",
+    "secondary_test": "text8[95M:100M], fixed seed20261108 x120; read only after each locked confirmation cell. Unseen by these models' training/selection, but NOT a program-wide virgin corpus because earlier fil9 studies used this text.",
+    "determinism": "strict deterministic algorithms, math SDPA, CUBLAS_WORKSPACE_CONFIG=:4096:8; does not make wall-budget trajectories step-identical",
+    "contamination": "Repository GPU lock, no other heavy CPU/GPU work, balanced interleaving by arm with fixed random order, reject foreign CUDA processes, <=6% throughput max/min spread for identical configs across seeds. This gate cannot prove absence of all hardware drift.",
+    "scope": "Single RTX 5090 implementation, text8, 6L d384 6 heads, sequence256 batch48, one 240 s budget. No larger-scale, AdamW, universal optimizer or asymptotic superiority claim."
+  },
+  "measurables": ["paired_validation_delta","paired_secondary_test_delta","maximum_relative_wall_excess","maximum_within_arm_throughput_range"],
+  "predictions": [
+    {
+      "id": "P1",
+      "text": "PRIMARY: the fixed incumbent family improves validation loss over the independently tuned Muon baseline at equal training time.",
+      "statistic": "paired_validation_delta",
+      "measured_by": "Candidate minus Muon within each of the eight fresh seeds after disjoint tuning, summarized by mean, sample SD, SEM, df=7 Student-t 95% CI and exact two-sided paired sign-flip p over 256 assignments.",
+      "seed_set": [139101,139102,139103,139104,139105,139106,139107,139108],
+      "threshold": 0,
+      "direction": "less",
+      "decision": "CONFIRMED only if the entire 95% CI is below zero AND exact sign-flip p<=0.05. REFUTED for the reverse separation with p<=0.05; otherwise INCONCLUSIVE, never equivalence. NOT GRADED unless both local tuning brackets, all eight pairs, uniform provenance and P3/P4 quality gates pass. Paired t assumes approximately normal seed differences; sign flips assume symmetry/exchangeability under the null."
+    },
+    {
+      "id": "P2",
+      "text": "SECONDARY: the direction replicates on the reserved current-model test window.",
+      "statistic": "paired_secondary_test_delta",
+      "measured_by": "The same paired summary on the fixed test draw, using exactly the configs selected on validation before confirmation.",
+      "seed_set": [139101,139102,139103,139104,139105,139106,139107,139108],
+      "threshold": 0,
+      "direction": "less",
+      "decision": "Same separation rule as P1, labeled secondary. It cannot rescue a failed P1; no selecting endpoints or changing configs after test results. NOT GRADED if completeness, bracket or quality gates fail."
+    },
+    {
+      "id": "P3",
+      "text": "CONTROL: every confirmation cell respects its prescribed training wall budget.",
+      "statistic": "maximum_relative_wall_excess",
+      "measured_by": "Maximum abs(actual synchronized training wall / 240 - 1) across all 16 confirmation cells, also requiring none to stop early.",
+      "seed_set": [139101,139102,139103,139104,139105,139106,139107,139108],
+      "threshold": 0.005,
+      "direction": "less",
+      "decision": "CONFIRMED at <=0.005 with no early cell; REFUTED otherwise. Incomplete seed sets are NOT GRADED."
+    },
+    {
+      "id": "P4",
+      "text": "CONTROL: throughput is stable within each frozen arm across confirmation seeds.",
+      "statistic": "maximum_within_arm_throughput_range",
+      "measured_by": "Maximum over the two arms of max(steps/wall)/min(steps/wall)-1 across the eight seeds. Different true costs between arms are allowed.",
+      "seed_set": [139101,139102,139103,139104,139105,139106,139107,139108],
+      "threshold": 0.06,
+      "direction": "less",
+      "decision": "CONFIRMED at <=0.06; REFUTED otherwise, invalidating P1/P2. Incomplete seed sets are NOT GRADED. No selective reruns based on losses or seed deltas."
+    }
+  ],
+  "driver": "experiments/publication_campaign.py"
+}

@@ -1,0 +1,76 @@
+PUBLICATION EVIDENCE AUDIT
+VERIFIED reanalysis of stored measurements; no GPU runs.
+All differences are B minus A; lower validation loss is better.
+Small-sample Student-t intervals; historical selection is not corrected.
+Sign-flip p is descriptive, not a preregistered historical decision rule.
+
+F39-accuracy
+  n=5 mean=+0.00089343 sd=0.00240599 sem=0.00107599
+  t=+0.83033, df=4, 95% CI [-0.00209353, +0.00388038]
+  separated=False exact sign-flip p=0.5
+
+F40-exact-preconditioning
+  n=5 mean=-0.02246581 sd=0.00539364 sem=0.00241211
+  t=-9.31376, df=4, 95% CI [-0.02916183, -0.01576979]
+  separated=True exact sign-flip p=0.0625
+
+F88-elementwise-residual
+  n=10 mean=-0.00322287 sd=0.00332462 sem=0.00105134
+  t=-3.06550, df=9, 95% CI [-0.00560099, -0.00084474]
+  separated=True exact sign-flip p=0.01953125
+
+H71-memory-0.003
+  n=4 mean=+0.00138842 sd=0.00130187 sem=0.00065093
+  t=+2.13297, df=3, 95% CI [-0.00068285, +0.00345969]
+  separated=False exact sign-flip p=0.125
+
+H71-memory-0.0045
+  n=4 mean=-0.00114860 sd=0.00064027 sem=0.00032013
+  t=-3.58787, df=3, 95% CI [-0.00216726, -0.00012993]
+  separated=True exact sign-flip p=0.125
+
+H71-memory
+  n=4 mean=-0.00267435 sd=0.00032581 sem=0.00016290
+  t=-16.41681, df=3, 95% CI [-0.00319271, -0.00215599]
+  separated=True exact sign-flip p=0.125
+
+H71-memory-0.012
+  n=4 mean=-0.00096321 sd=0.00060326 sem=0.00030163
+  t=-3.19338, df=3, 95% CI [-0.00192299, -0.00000343]
+  separated=True exact sign-flip p=0.125
+
+H91-deadband-0.01
+  n=3 mean=+0.00027187 sd=0.00040271 sem=0.00023251
+  t=+1.16928, df=2, 95% CI [-0.00072861, +0.00127235]
+  separated=False exact sign-flip p=0.5
+  exact df=2 two-sided t p=0.36278993
+
+H91-deadband-0.03
+  n=3 mean=+0.00043897 sd=0.00026232 sem=0.00015145
+  t=+2.89838, df=2, 95% CI [-0.00021273, +0.00109067]
+  separated=False exact sign-flip p=0.25
+  exact df=2 two-sided t p=0.10127683
+
+H91-deadband-0.1
+  n=3 mean=+0.00027423 sd=0.00016654 sem=0.00009615
+  t=+2.85206, df=2, 95% CI [-0.00013951, +0.00068798]
+  separated=False exact sign-flip p=0.25
+  exact df=2 two-sided t p=0.10409314
+
+M2-clean-headline
+  n=3 mean=-0.00423908 sd=0.00183656 sem=0.00106034
+  t=-3.99785, df=2, 95% CI [-0.00880172, +0.00032357]
+  separated=False exact sign-flip p=0.25
+  exact df=2 two-sided t p=0.05724742
+
+Exploratory subsets of the above comparisons, not independent replications
+F40-seeds-1-4  n=4 mean=-0.02233210 sd=0.00621847 95% CI [-0.03222568, -0.01243852]
+F88-seeds-5-9  n=5 mean=-0.00300827 sd=0.00406849 95% CI [-0.00805915, +0.00204261]
+H71-interaction-0.006-minus-0.003  n=4 mean=-0.00406277 sd=0.00107740 95% CI [-0.00577692, -0.00234862]
+M2-without-tuning  n=2 mean=-0.00423353 sd=0.00259726 95% CI [-0.02756858, +0.01910152]
+
+Round 01 descriptive context only: nominal time budgets, unmatched steps
+cheap adamw lr=0.001 mean=1.115862 sd=0.008252 n=6 wall=31.91..32.05 s
+cheap ns:5 lr=0.01 mean=1.152657 sd=0.003461 n=6 wall=31.55..32.40 s
+compute adamw lr=0.001 mean=1.090914 sd=0.006095 n=4 wall=120.83..125.94 s
+compute muon lr=0.02 mean=1.021335 sd=0.003645 n=4 wall=120.33..125.63 s

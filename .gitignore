@@ -1,0 +1,48 @@
+# Byte-compiled / caches
+__pycache__/
+*.py[cod]
+*.so
+.ipynb_checkpoints/
+
+# Environments
+.venv/
+venv/
+env/
+
+# Corpora and derived caches — nothing heavy enters Git, including LFS
+data/
+*.npy
+*.bin
+*.zip
+*.gz
+text8*
+input.txt
+
+# Run artifacts
+runs/
+checkpoints/
+*.pt
+*.ckpt
+wandb/
+
+# Logs (results/ledger.jsonl and results/*.txt ARE committed)
+*.log
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Single-holder GPU lock (steepest/gpulock.py) -- runtime state, never committed.
+.gpu.lock
+
+# repair_ledger.py's own pre-repair snapshot; recovery evidence, not a record
+results/*.bak
+results/*.corrupt
+results/*.tmp
+
+# Commit-message scratch. PowerShell has no heredoc, so `git commit -F _msg.txt`
+# is how every message in this repo gets written; the file is a keystroke
+# buffer, not a record, and it got committed once by accident (3570c0c).
+_msg.txt

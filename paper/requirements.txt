@@ -1,0 +1,4 @@
+# Optional typesetting only. The audit and proof use the standard library.
+reportlab==4.4.4
+# Bundled DejaVu Serif has the mathematical glyphs in the text.
+matplotlib==3.10.8

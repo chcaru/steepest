@@ -1,0 +1,1684 @@
+{
+  "schema": "publication-audit-v2",
+  "scope": {
+    "harness": "gpt-6L-384d-6h-text8-char-seq256-bs48",
+    "eval": "fixed20240115x120",
+    "budget": "matched steps; no compute-superiority claim"
+  },
+  "source_encoding": "SHA-256 of UTF-8 text with LF line endings",
+  "sources": {
+    "results/clean_bracket_champ.json": "327b79b2e99c99d125f7e64612c61677f5cee182abdee4fccb560d663af04826",
+    "results/clean_bracket_muon.json": "6ffa3dd9c4d833a3912dc22a9611e77d7f7ed27d71fbf30fc2799ae561faa782",
+    "results/clean_headline_seeds.json": "bc48d1ffe19414e76c74f2ead90c384b09e73ef1132befd44d20b3be1d1f2657",
+    "results/ledger.jsonl": "c673acdc5f7344329dbb879cb44e799c99627aa9e5a5e9d8273b90669651b9fb",
+    "results/ledger_h70.jsonl": "7f42e190899d9465bcb94244ee8d2e1fb17c622f615bcc65169fcd6d3f1b1793"
+  },
+  "comparisons": [
+    {
+      "id": "F39-accuracy",
+      "label": "VERIFIED reanalysis; not a new replication",
+      "source": "results/ledger.jsonl",
+      "study": "round21-ashape",
+      "steps": 1200,
+      "arm_a": {
+        "spec": "muon",
+        "lr": 0.01
+      },
+      "arm_b": {
+        "spec": "shape:power:0:0",
+        "lr": 0.012
+      },
+      "selected_lines": {
+        "a": [
+          617,
+          618,
+          619,
+          620,
+          621,
+          622,
+          623,
+          624,
+          625
+        ],
+        "b": [
+          638,
+          639,
+          640,
+          641,
+          642
+        ]
+      },
+      "repeats_per_seed": {
+        "a": {
+          "0": 5,
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1
+        },
+        "b": {
+          "0": 1,
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1
+        }
+      },
+      "context": {
+        "study": {
+          "present": true,
+          "value": "round21-ashape"
+        },
+        "harness": {
+          "present": true,
+          "value": "gpt-6L-384d-6h-text8-char-seq256-bs48"
+        },
+        "batch": {
+          "present": true,
+          "value": 48
+        },
+        "steps": {
+          "present": true,
+          "value": 1200
+        },
+        "eval": {
+          "present": true,
+          "value": "fixed20240115x120"
+        },
+        "budget": {
+          "present": false,
+          "value": null
+        },
+        "device": {
+          "present": true,
+          "value": "rtx5090"
+        },
+        "lr_a": {
+          "present": true,
+          "value": 0.003
+        },
+        "det": {
+          "present": false,
+          "value": null
+        },
+        "shape": {
+          "present": false,
+          "value": null
+        }
+      },
+      "statistics": {
+        "n": 5,
+        "seeds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "a_values": [
+          1.15999156276385,
+          1.1598661760489146,
+          1.1583872010310492,
+          1.163469609618187,
+          1.1569151669740676
+        ],
+        "b_values": [
+          1.1593471974134446,
+          1.164014458656311,
+          1.1588516851266226,
+          1.1658617168664933,
+          1.1550217936436336
+        ],
+        "a_mean": 1.1597259432872136,
+        "b_mean": 1.160619370341301,
+        "differences": [
+          -0.0006443653504053515,
+          0.004148282607396414,
+          0.0004644840955734253,
+          0.0023921072483064076,
+          -0.001893373330434045
+        ],
+        "mean": 0.0008934270540873701,
+        "sd": 0.00240599152749932,
+        "sem": 0.0010759921217554068,
+        "t": 0.8303286204640659,
+        "df": 4,
+        "ci95": [
+          -0.002093527075905639,
+          0.003880381184080379
+        ],
+        "t_critical": 2.776,
+        "zero_variance": false,
+        "separated": false,
+        "exact_sign_flip_p": 0.5,
+        "t_p_df2": null
+      }
+    },
+    {
+      "id": "F40-exact-preconditioning",
+      "label": "VERIFIED reanalysis; not a new replication",
+      "source": "results/ledger.jsonl",
+      "study": "round21-ashape",
+      "steps": 1200,
+      "arm_a": {
+        "spec": "shape:power:0:0",
+        "lr": 0.012
+      },
+      "arm_b": {
+        "spec": "vsplit:r1:power:0:0",
+        "lr": 0.012
+      },
+      "selected_lines": {
+        "a": [
+          638,
+          639,
+          640,
+          641,
+          642
+        ],
+        "b": [
+          632,
+          664,
+          665,
+          666,
+          667
+        ]
+      },
+      "repeats_per_seed": {
+        "a": {
+          "0": 1,
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1
+        },
+        "b": {
+          "0": 1,
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1
+        }
+      },
+      "context": {
+        "study": {
+          "present": true,
+          "value": "round21-ashape"
+        },
+        "harness": {
+          "present": true,
+          "value": "gpt-6L-384d-6h-text8-char-seq256-bs48"
+        },
+        "batch": {
+          "present": true,
+          "value": 48
+        },
+        "steps": {
+          "present": true,
+          "value": 1200
+        },
+        "eval": {
+          "present": true,
+          "value": "fixed20240115x120"
+        },
+        "budget": {
+          "present": false,
+          "value": null
+        },
+        "device": {
+          "present": true,
+          "value": "rtx5090"
+        },
+        "lr_a": {
+          "present": true,
+          "value": 0.003
+        },
+        "det": {
+          "present": false,
+          "value": null
+        },
+        "shape": {
+          "present": false,
+          "value": null
+        }
+      },
+      "statistics": {
+        "n": 5,
+        "seeds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "a_values": [
+          1.1593471974134446,
+          1.164014458656311,
+          1.1588516851266226,
+          1.1658617168664933,
+          1.1550217936436336
+        ],
+        "b_values": [
+          1.1363465398550034,
+          1.1396771977345148,
+          1.1334523777167003,
+          1.1393682251373927,
+          1.1419234573841095
+        ],
+        "a_mean": 1.160619370341301,
+        "b_mean": 1.138153559565544,
+        "differences": [
+          -0.023000657558441162,
+          -0.024337260921796222,
+          -0.025399307409922356,
+          -0.02649349172910065,
+          -0.013098336259524057
+        ],
+        "mean": -0.02246581077575689,
+        "sd": 0.0053936439886897915,
+        "sem": 0.002412110921028696,
+        "t": -9.313755258889946,
+        "df": 4,
+        "ci95": [
+          -0.02916183069253255,
+          -0.01576979085898123
+        ],
+        "t_critical": 2.776,
+        "zero_variance": false,
+        "separated": true,
+        "exact_sign_flip_p": 0.0625,
+        "t_p_df2": null
+      }
+    },
+    {
+      "id": "F88-elementwise-residual",
+      "label": "VERIFIED reanalysis; not a new replication",
+      "source": "results/ledger.jsonl",
+      "study": "round21-ashape",
+      "steps": 1200,
+      "arm_a": {
+        "spec": "vsplit:r1:power:0:0",
+        "lr": 0.012
+      },
+      "arm_b": {
+        "spec": "ashape:a:power:0:0",
+        "lr": 0.012
+      },
+      "selected_lines": {
+        "a": [
+          632,
+          664,
+          665,
+          666,
+          667,
+          1135,
+          1136,
+          1137,
+          1138,
+          1139
+        ],
+        "b": [
+          608,
+          610,
+          611,
+          612,
+          613,
+          1140,
+          1141,
+          1142,
+          1143,
+          1144
+        ]
+      },
+      "repeats_per_seed": {
+        "a": {
+          "0": 1,
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1,
+          "5": 1,
+          "6": 1,
+          "7": 1,
+          "8": 1,
+          "9": 1
+        },
+        "b": {
+          "0": 1,
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1,
+          "5": 1,
+          "6": 1,
+          "7": 1,
+          "8": 1,
+          "9": 1
+        }
+      },
+      "context": {
+        "study": {
+          "present": true,
+          "value": "round21-ashape"
+        },
+        "harness": {
+          "present": true,
+          "value": "gpt-6L-384d-6h-text8-char-seq256-bs48"
+        },
+        "batch": {
+          "present": true,
+          "value": 48
+        },
+        "steps": {
+          "present": true,
+          "value": 1200
+        },
+        "eval": {
+          "present": true,
+          "value": "fixed20240115x120"
+        },
+        "budget": {
+          "present": false,
+          "value": null
+        },
+        "device": {
+          "present": true,
+          "value": "rtx5090"
+        },
+        "lr_a": {
+          "present": true,
+          "value": 0.003
+        },
+        "det": {
+          "present": false,
+          "value": null
+        },
+        "shape": {
+          "present": false,
+          "value": null
+        }
+      },
+      "statistics": {
+        "n": 10,
+        "seeds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "a_values": [
+          1.1363465398550034,
+          1.1396771977345148,
+          1.1334523777167003,
+          1.1393682251373927,
+          1.1419234573841095,
+          1.1351683388153713,
+          1.1356550772984824,
+          1.1400644848744075,
+          1.1344770689805348,
+          1.1396318346261978
+        ],
+        "b_values": [
+          1.132131071885427,
+          1.1407398462295533,
+          1.1308447629213334,
+          1.1329833030700684,
+          1.1368814915418626,
+          1.1336763481299081,
+          1.1278595397869746,
+          1.140243552128474,
+          1.135436862707138,
+          1.1327391515175502
+        ],
+        "a_mean": 1.1375764602422715,
+        "b_mean": 1.134353592991829,
+        "differences": [
+          -0.004215467969576503,
+          0.001062648495038454,
+          -0.002607614795366864,
+          -0.006384922067324217,
+          -0.0050419658422469205,
+          -0.0014919906854631293,
+          -0.007795537511507744,
+          0.00017906725406646729,
+          0.0009597937266032641,
+          -0.006892683108647546
+        ],
+        "mean": -0.003222867250442474,
+        "sd": 0.003324617839060026,
+        "sem": 0.0010513364721056791,
+        "t": -3.065495524936488,
+        "df": 9,
+        "ci95": [
+          -0.00560099035034552,
+          -0.0008447441505394278
+        ],
+        "t_critical": 2.262,
+        "zero_variance": false,
+        "separated": true,
+        "exact_sign_flip_p": 0.01953125,
+        "t_p_df2": null
+      }
+    },
+    {
+      "id": "H71-memory-0.003",
+      "label": "VERIFIED reanalysis; not a new replication",
+      "source": "results/ledger_h70.jsonl",
+      "study": "round39-h70",
+      "steps": 4800,
+      "arm_a": {
+        "spec": "eqns:m:inst:0.75",
+        "lr": 0.003
+      },
+      "arm_b": {
+        "spec": "eqns:m:ema:0.75",
+        "lr": 0.003
+      },
+      "selected_lines": {
+        "a": [
+          49,
+          52,
+          55,
+          58
+        ],
+        "b": [
+          50,
+          53,
+          56,
+          59
+        ]
+      },
+      "repeats_per_seed": {
+        "a": {
+          "2500": 1,
+          "2501": 1,
+          "2502": 1,
+          "2503": 1
+        },
+        "b": {
+          "2500": 1,
+          "2501": 1,
+          "2502": 1,
+          "2503": 1
+        }
+      },
+      "context": {
+        "study": {
+          "present": true,
+          "value": "round39-h70"
+        },
+        "harness": {
+          "present": false,
+          "value": null
+        },
+        "batch": {
+          "present": false,
+          "value": null
+        },
+        "steps": {
+          "present": true,
+          "value": 4800
+        },
+        "eval": {
+          "present": true,
+          "value": "fixed20240115x120"
+        },
+        "budget": {
+          "present": false,
+          "value": null
+        },
+        "device": {
+          "present": false,
+          "value": null
+        },
+        "lr_a": {
+          "present": false,
+          "value": null
+        },
+        "det": {
+          "present": false,
+          "value": null
+        },
+        "shape": {
+          "present": false,
+          "value": null
+        }
+      },
+      "statistics": {
+        "n": 4,
+        "seeds": [
+          2500,
+          2501,
+          2502,
+          2503
+        ],
+        "a_values": [
+          1.0133659655849139,
+          1.013344561556975,
+          1.0124015912413598,
+          1.0113303090135257
+        ],
+        "b_values": [
+          1.013480934003989,
+          1.0138427356878916,
+          1.0152777935067812,
+          1.0133946473399797
+        ],
+        "a_mean": 1.0126106068491936,
+        "b_mean": 1.0139990276346604,
+        "differences": [
+          0.00011496841907510102,
+          0.0004981741309166843,
+          0.0028762022654214014,
+          0.0020643383264540294
+        ],
+        "mean": 0.001388420785466804,
+        "sd": 0.0013018676698902515,
+        "sem": 0.0006509338349451258,
+        "t": 2.13296760888739,
+        "df": 3,
+        "ci95": [
+          -0.000682850677328586,
+          0.003459692248262194
+        ],
+        "t_critical": 3.182,
+        "zero_variance": false,
+        "separated": false,
+        "exact_sign_flip_p": 0.125,
+        "t_p_df2": null
+      }
+    },
+    {
+      "id": "H71-memory-0.0045",
+      "label": "VERIFIED reanalysis; not a new replication",
+      "source": "results/ledger_h70.jsonl",
+      "study": "round39-h70",
+      "steps": 4800,
+      "arm_a": {
+        "spec": "eqns:m:inst:0.75",
+        "lr": 0.0045
+      },
+      "arm_b": {
+        "spec": "eqns:m:ema:0.75",
+        "lr": 0.0045
+      },
+      "selected_lines": {
+        "a": [
+          62,
+          67,
+          72,
+          77
+        ],
+        "b": [
+          65,
+          70,
+          75,
+          80
+        ]
+      },
+      "repeats_per_seed": {
+        "a": {
+          "2500": 1,
+          "2501": 1,
+          "2502": 1,
+          "2503": 1
+        },
+        "b": {
+          "2500": 1,
+          "2501": 1,
+          "2502": 1,
+          "2503": 1
+        }
+      },
+      "context": {
+        "study": {
+          "present": true,
+          "value": "round39-h70"
+        },
+        "harness": {
+          "present": false,
+          "value": null
+        },
+        "batch": {
+          "present": false,
+          "value": null
+        },
+        "steps": {
+          "present": true,
+          "value": 4800
+        },
+        "eval": {
+          "present": true,
+          "value": "fixed20240115x120"
+        },
+        "budget": {
+          "present": false,
+          "value": null
+        },
+        "device": {
+          "present": false,
+          "value": null
+        },
+        "lr_a": {
+          "present": false,
+          "value": null
+        },
+        "det": {
+          "present": false,
+          "value": null
+        },
+        "shape": {
+          "present": false,
+          "value": null
+        }
+      },
+      "statistics": {
+        "n": 4,
+        "seeds": [
+          2500,
+          2501,
+          2502,
+          2503
+        ],
+        "a_values": [
+          1.0046697388092676,
+          1.005165768166383,
+          1.0064052393039067,
+          1.0031571636597316
+        ],
+        "b_values": [
+          1.0034724071621894,
+          1.004058864712715,
+          1.0044773211081823,
+          1.0027949293454488
+        ],
+        "a_mean": 1.0048494774848222,
+        "b_mean": 1.003700880582134,
+        "differences": [
+          -0.001197331647078137,
+          -0.001106903453667929,
+          -0.001927918195724354,
+          -0.0003622343142828388
+        ],
+        "mean": -0.0011485969026883147,
+        "sd": 0.0006402658867546308,
+        "sem": 0.0003201329433773154,
+        "t": -3.587874745319648,
+        "df": 3,
+        "ci95": [
+          -0.002167259928514932,
+          -0.00012993387686169723
+        ],
+        "t_critical": 3.182,
+        "zero_variance": false,
+        "separated": true,
+        "exact_sign_flip_p": 0.125,
+        "t_p_df2": null
+      }
+    },
+    {
+      "id": "H71-memory",
+      "label": "VERIFIED reanalysis; not a new replication",
+      "source": "results/ledger_h70.jsonl",
+      "study": "round39-h70",
+      "steps": 4800,
+      "arm_a": {
+        "spec": "eqns:m:inst:0.75",
+        "lr": 0.006
+      },
+      "arm_b": {
+        "spec": "eqns:m:ema:0.75",
+        "lr": 0.006
+      },
+      "selected_lines": {
+        "a": [
+          1,
+          2,
+          9,
+          10
+        ],
+        "b": [
+          27,
+          28,
+          35,
+          36
+        ]
+      },
+      "repeats_per_seed": {
+        "a": {
+          "2500": 1,
+          "2501": 1,
+          "2502": 1,
+          "2503": 1
+        },
+        "b": {
+          "2500": 1,
+          "2501": 1,
+          "2502": 1,
+          "2503": 1
+        }
+      },
+      "context": {
+        "study": {
+          "present": true,
+          "value": "round39-h70"
+        },
+        "harness": {
+          "present": false,
+          "value": null
+        },
+        "batch": {
+          "present": false,
+          "value": null
+        },
+        "steps": {
+          "present": true,
+          "value": 4800
+        },
+        "eval": {
+          "present": true,
+          "value": "fixed20240115x120"
+        },
+        "budget": {
+          "present": false,
+          "value": null
+        },
+        "device": {
+          "present": false,
+          "value": null
+        },
+        "lr_a": {
+          "present": false,
+          "value": null
+        },
+        "det": {
+          "present": false,
+          "value": null
+        },
+        "shape": {
+          "present": false,
+          "value": null
+        }
+      },
+      "statistics": {
+        "n": 4,
+        "seeds": [
+          2500,
+          2501,
+          2502,
+          2503
+        ],
+        "a_values": [
+          1.0026648898919424,
+          1.0028631349404653,
+          1.0031243041157722,
+          1.00275885562102
+        ],
+        "b_values": [
+          0.9999796917041143,
+          0.9998019124070804,
+          1.0008604392409324,
+          1.0000717471043268
+        ],
+        "a_mean": 1.0028527961423,
+        "b_mean": 1.0001784476141133,
+        "differences": [
+          -0.002685198187828086,
+          -0.003061222533384922,
+          -0.0022638648748398715,
+          -0.002687108516693293
+        ],
+        "mean": -0.002674348528186543,
+        "sd": 0.00032580610695324877,
+        "sem": 0.00016290305347662438,
+        "t": -16.41681031209336,
+        "df": 3,
+        "ci95": [
+          -0.003192706044349162,
+          -0.0021559910120239243
+        ],
+        "t_critical": 3.182,
+        "zero_variance": false,
+        "separated": true,
+        "exact_sign_flip_p": 0.125,
+        "t_p_df2": null
+      }
+    },
+    {
+      "id": "H71-memory-0.012",
+      "label": "VERIFIED reanalysis; not a new replication",
+      "source": "results/ledger_h70.jsonl",
+      "study": "round39-h70",
+      "steps": 4800,
+      "arm_a": {
+        "spec": "eqns:m:inst:0.75",
+        "lr": 0.012
+      },
+      "arm_b": {
+        "spec": "eqns:m:ema:0.75",
+        "lr": 0.012
+      },
+      "selected_lines": {
+        "a": [
+          17,
+          18,
+          25,
+          26
+        ],
+        "b": [
+          41,
+          42,
+          45,
+          46
+        ]
+      },
+      "repeats_per_seed": {
+        "a": {
+          "2500": 1,
+          "2501": 1,
+          "2502": 1,
+          "2503": 1
+        },
+        "b": {
+          "2500": 1,
+          "2501": 1,
+          "2502": 1,
+          "2503": 1
+        }
+      },
+      "context": {
+        "study": {
+          "present": true,
+          "value": "round39-h70"
+        },
+        "harness": {
+          "present": false,
+          "value": null
+        },
+        "batch": {
+          "present": false,
+          "value": null
+        },
+        "steps": {
+          "present": true,
+          "value": 4800
+        },
+        "eval": {
+          "present": true,
+          "value": "fixed20240115x120"
+        },
+        "budget": {
+          "present": false,
+          "value": null
+        },
+        "device": {
+          "present": false,
+          "value": null
+        },
+        "lr_a": {
+          "present": false,
+          "value": null
+        },
+        "det": {
+          "present": false,
+          "value": null
+        },
+        "shape": {
+          "present": false,
+          "value": null
+        }
+      },
+      "statistics": {
+        "n": 4,
+        "seeds": [
+          2500,
+          2501,
+          2502,
+          2503
+        ],
+        "a_values": [
+          1.0060124794642131,
+          1.0066563909252484,
+          1.0063282956679662,
+          1.0093000819285711
+        ],
+        "b_values": [
+          1.0048615887761116,
+          1.0065894161661466,
+          1.0049772173166276,
+          1.0080161700646082
+        ],
+        "a_mean": 1.0070743119964998,
+        "b_mean": 1.0061110980808734,
+        "differences": [
+          -0.0011508906881014802,
+          -6.697475910177886e-05,
+          -0.0013510783513386304,
+          -0.0012839118639629277
+        ],
+        "mean": -0.0009632139156262043,
+        "sd": 0.0006032559410322876,
+        "sem": 0.0003016279705161438,
+        "t": -3.1933839357734595,
+        "df": 3,
+        "ci95": [
+          -0.0019229941178085738,
+          -3.4337134438347777e-06
+        ],
+        "t_critical": 3.182,
+        "zero_variance": false,
+        "separated": true,
+        "exact_sign_flip_p": 0.125,
+        "t_p_df2": null
+      }
+    },
+    {
+      "id": "H91-deadband-0.01",
+      "label": "VERIFIED reanalysis; not a new replication",
+      "source": "results/ledger_h70.jsonl",
+      "study": "round39-h70",
+      "steps": 4800,
+      "arm_a": {
+        "spec": "b2:0.98:eqns:m:ema:0.75",
+        "lr": 0.006
+      },
+      "arm_b": {
+        "spec": "db:0.01:b2:0.98:eqns:m:ema:0.75",
+        "lr": 0.006
+      },
+      "selected_lines": {
+        "a": [
+          268,
+          272,
+          280
+        ],
+        "b": [
+          269,
+          273,
+          282
+        ]
+      },
+      "repeats_per_seed": {
+        "a": {
+          "4300": 1,
+          "4301": 1,
+          "4302": 1
+        },
+        "b": {
+          "4300": 1,
+          "4301": 1,
+          "4302": 1
+        }
+      },
+      "context": {
+        "study": {
+          "present": true,
+          "value": "round39-h70"
+        },
+        "harness": {
+          "present": false,
+          "value": null
+        },
+        "batch": {
+          "present": false,
+          "value": null
+        },
+        "steps": {
+          "present": true,
+          "value": 4800
+        },
+        "eval": {
+          "present": true,
+          "value": "fixed20240115x120"
+        },
+        "budget": {
+          "present": false,
+          "value": null
+        },
+        "device": {
+          "present": false,
+          "value": null
+        },
+        "lr_a": {
+          "present": false,
+          "value": null
+        },
+        "det": {
+          "present": false,
+          "value": null
+        },
+        "shape": {
+          "present": false,
+          "value": null
+        }
+      },
+      "statistics": {
+        "n": 3,
+        "seeds": [
+          4300,
+          4301,
+          4302
+        ],
+        "a_values": [
+          1.0013469109932582,
+          1.0037342409292858,
+          1.00125952064991
+        ],
+        "b_values": [
+          1.0019438991943994,
+          1.003555620710055,
+          1.0016567503412566
+        ],
+        "a_mean": 1.0021135575241513,
+        "b_mean": 1.002385423415237,
+        "differences": [
+          0.0005969882011411798,
+          -0.00017862021923065186,
+          0.00039722969134659003
+        ],
+        "mean": 0.00027186589108570597,
+        "sd": 0.0004027147467498677,
+        "sem": 0.0002325074674426681,
+        "t": 1.1692781056709196,
+        "df": 2,
+        "ci95": [
+          -0.0007286137413200949,
+          0.0012723455234915067
+        ],
+        "t_critical": 4.303,
+        "zero_variance": false,
+        "separated": false,
+        "exact_sign_flip_p": 0.5,
+        "t_p_df2": 0.36278992568213453
+      }
+    },
+    {
+      "id": "H91-deadband-0.03",
+      "label": "VERIFIED reanalysis; not a new replication",
+      "source": "results/ledger_h70.jsonl",
+      "study": "round39-h70",
+      "steps": 4800,
+      "arm_a": {
+        "spec": "b2:0.98:eqns:m:ema:0.75",
+        "lr": 0.006
+      },
+      "arm_b": {
+        "spec": "db:0.03:b2:0.98:eqns:m:ema:0.75",
+        "lr": 0.006
+      },
+      "selected_lines": {
+        "a": [
+          268,
+          272,
+          280
+        ],
+        "b": [
+          270,
+          276,
+          284
+        ]
+      },
+      "repeats_per_seed": {
+        "a": {
+          "4300": 1,
+          "4301": 1,
+          "4302": 1
+        },
+        "b": {
+          "4300": 1,
+          "4301": 1,
+          "4302": 1
+        }
+      },
+      "context": {
+        "study": {
+          "present": true,
+          "value": "round39-h70"
+        },
+        "harness": {
+          "present": false,
+          "value": null
+        },
+        "batch": {
+          "present": false,
+          "value": null
+        },
+        "steps": {
+          "present": true,
+          "value": 4800
+        },
+        "eval": {
+          "present": true,
+          "value": "fixed20240115x120"
+        },
+        "budget": {
+          "present": false,
+          "value": null
+        },
+        "device": {
+          "present": false,
+          "value": null
+        },
+        "lr_a": {
+          "present": false,
+          "value": null
+        },
+        "det": {
+          "present": false,
+          "value": null
+        },
+        "shape": {
+          "present": false,
+          "value": null
+        }
+      },
+      "statistics": {
+        "n": 3,
+        "seeds": [
+          4300,
+          4301,
+          4302
+        ],
+        "a_values": [
+          1.0013469109932582,
+          1.0037342409292858,
+          1.00125952064991
+        ],
+        "b_values": [
+          1.0014841814835866,
+          1.0043006444970766,
+          1.001872747639815
+        ],
+        "a_mean": 1.0021135575241513,
+        "b_mean": 1.0025525245401594,
+        "differences": [
+          0.00013727049032841165,
+          0.0005664035677908075,
+          0.0006132269899050691
+        ],
+        "mean": 0.00043896701600809607,
+        "sd": 0.00026232366157100074,
+        "sem": 0.00015145263662282558,
+        "t": 2.8983781715288996,
+        "df": 2,
+        "ci95": [
+          -0.00021273367937992243,
+          0.0010906677113961146
+        ],
+        "t_critical": 4.303,
+        "zero_variance": false,
+        "separated": false,
+        "exact_sign_flip_p": 0.25,
+        "t_p_df2": 0.10127683448312863
+      }
+    },
+    {
+      "id": "H91-deadband-0.1",
+      "label": "VERIFIED reanalysis; not a new replication",
+      "source": "results/ledger_h70.jsonl",
+      "study": "round39-h70",
+      "steps": 4800,
+      "arm_a": {
+        "spec": "b2:0.98:eqns:m:ema:0.75",
+        "lr": 0.006
+      },
+      "arm_b": {
+        "spec": "db:0.1:b2:0.98:eqns:m:ema:0.75",
+        "lr": 0.006
+      },
+      "selected_lines": {
+        "a": [
+          268,
+          272,
+          280
+        ],
+        "b": [
+          271,
+          278,
+          286
+        ]
+      },
+      "repeats_per_seed": {
+        "a": {
+          "4300": 1,
+          "4301": 1,
+          "4302": 1
+        },
+        "b": {
+          "4300": 1,
+          "4301": 1,
+          "4302": 1
+        }
+      },
+      "context": {
+        "study": {
+          "present": true,
+          "value": "round39-h70"
+        },
+        "harness": {
+          "present": false,
+          "value": null
+        },
+        "batch": {
+          "present": false,
+          "value": null
+        },
+        "steps": {
+          "present": true,
+          "value": 4800
+        },
+        "eval": {
+          "present": true,
+          "value": "fixed20240115x120"
+        },
+        "budget": {
+          "present": false,
+          "value": null
+        },
+        "device": {
+          "present": false,
+          "value": null
+        },
+        "lr_a": {
+          "present": false,
+          "value": null
+        },
+        "det": {
+          "present": false,
+          "value": null
+        },
+        "shape": {
+          "present": false,
+          "value": null
+        }
+      },
+      "statistics": {
+        "n": 3,
+        "seeds": [
+          4300,
+          4301,
+          4302
+        ],
+        "a_values": [
+          1.0013469109932582,
+          1.0037342409292858,
+          1.00125952064991
+        ],
+        "b_values": [
+          1.001429265240828,
+          1.0041155030330022,
+          1.0016185998916627
+        ],
+        "a_mean": 1.0021135575241513,
+        "b_mean": 1.0023877893884976,
+        "differences": [
+          8.23542475698602e-05,
+          0.0003812621037164732,
+          0.00035907924175271333
+        ],
+        "mean": 0.0002742318643463489,
+        "sd": 0.00016654063980330627,
+        "sem": 9.615228322145139e-05,
+        "t": 2.8520577479658673,
+        "df": 2,
+        "ci95": [
+          -0.00013951141035555643,
+          0.0006879751390482542
+        ],
+        "t_critical": 4.303,
+        "zero_variance": false,
+        "separated": false,
+        "exact_sign_flip_p": 0.25,
+        "t_p_df2": 0.1040931364941825
+      }
+    },
+    {
+      "id": "M2-clean-headline",
+      "label": "VERIFIED reanalysis; matched steps only",
+      "source": [
+        "results/clean_bracket_champ.json",
+        "results/clean_bracket_muon.json",
+        "results/clean_headline_seeds.json"
+      ],
+      "steps": 9600,
+      "limitations": [
+        "confirmation JSON omits full configuration and timing",
+        "tuning seed 5300 is included; not an independent confirmation set",
+        "context reconstructed from clean_bracket.py and M2 prose, not certified from rows"
+      ],
+      "seed_5300_seconds": {
+        "muon": 598.1479235999286,
+        "champ": 665.0913191
+      },
+      "statistics": {
+        "n": 3,
+        "seeds": [
+          5300,
+          5301,
+          5302
+        ],
+        "a_values": [
+          0.9519839435815811,
+          0.9520139217376709,
+          0.9523431574304898
+        ],
+        "b_values": [
+          0.9477337772647539,
+          0.9496169293920199,
+          0.9462730899453163
+        ],
+        "a_mean": 0.9521136742499139,
+        "b_mean": 0.9478745988673634,
+        "differences": [
+          -0.004250166316827175,
+          -0.002396992345650939,
+          -0.006070067485173469
+        ],
+        "mean": -0.004239075382550528,
+        "sd": 0.0018365626865865375,
+        "sem": 0.0010603399614843598,
+        "t": -3.997845536837343,
+        "df": 2,
+        "ci95": [
+          -0.008801718236817729,
+          0.0003235674717166721
+        ],
+        "t_critical": 4.303,
+        "zero_variance": false,
+        "separated": false,
+        "exact_sign_flip_p": 0.25,
+        "t_p_df2": 0.057247422501306655
+      }
+    }
+  ],
+  "sensitivity": {
+    "F40-seeds-1-4": {
+      "n": 4,
+      "seeds": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "a_values": [
+        1.164014458656311,
+        1.1588516851266226,
+        1.1658617168664933,
+        1.1550217936436336
+      ],
+      "b_values": [
+        1.1396771977345148,
+        1.1334523777167003,
+        1.1393682251373927,
+        1.1419234573841095
+      ],
+      "a_mean": 1.160937413573265,
+      "b_mean": 1.1386053144931794,
+      "differences": [
+        -0.024337260921796222,
+        -0.025399307409922356,
+        -0.02649349172910065,
+        -0.013098336259524057
+      ],
+      "mean": -0.02233209908008582,
+      "sd": 0.006218467269773516,
+      "sem": 0.003109233634886758,
+      "t": -7.182509165445581,
+      "df": 3,
+      "ci95": [
+        -0.032225680506295484,
+        -0.012438517653876158
+      ],
+      "t_critical": 3.182,
+      "zero_variance": false,
+      "separated": true,
+      "exact_sign_flip_p": 0.125,
+      "t_p_df2": null
+    },
+    "F88-seeds-5-9": {
+      "n": 5,
+      "seeds": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "a_values": [
+        1.1351683388153713,
+        1.1356550772984824,
+        1.1400644848744075,
+        1.1344770689805348,
+        1.1396318346261978
+      ],
+      "b_values": [
+        1.1336763481299081,
+        1.1278595397869746,
+        1.140243552128474,
+        1.135436862707138,
+        1.1327391515175502
+      ],
+      "a_mean": 1.1369993609189988,
+      "b_mean": 1.133991090854009,
+      "differences": [
+        -0.0014919906854631293,
+        -0.007795537511507744,
+        0.00017906725406646729,
+        0.0009597937266032641,
+        -0.006892683108647546
+      ],
+      "mean": -0.0030082700649897375,
+      "sd": 0.004068487031274875,
+      "sem": 0.0018194827135013865,
+      "t": -1.6533655652054344,
+      "df": 4,
+      "ci95": [
+        -0.008059154077669587,
+        0.0020426139476901113
+      ],
+      "t_critical": 2.776,
+      "zero_variance": false,
+      "separated": false,
+      "exact_sign_flip_p": 0.25,
+      "t_p_df2": null
+    },
+    "H71-interaction-0.006-minus-0.003": {
+      "n": 4,
+      "seeds": [
+        2500,
+        2501,
+        2502,
+        2503
+      ],
+      "a_values": [
+        0.00011496841907510102,
+        0.0004981741309166843,
+        0.0028762022654214014,
+        0.0020643383264540294
+      ],
+      "b_values": [
+        -0.002685198187828086,
+        -0.003061222533384922,
+        -0.0022638648748398715,
+        -0.002687108516693293
+      ],
+      "a_mean": 0.001388420785466804,
+      "b_mean": -0.002674348528186543,
+      "differences": [
+        -0.002800166606903187,
+        -0.003559396664301606,
+        -0.005140067140261273,
+        -0.004751446843147322
+      ],
+      "mean": -0.004062769313653347,
+      "sd": 0.001077403818762539,
+      "sem": 0.0005387019093812696,
+      "t": -7.541776338457151,
+      "df": 3,
+      "ci95": [
+        -0.005776918789304547,
+        -0.0023486198380021474
+      ],
+      "t_critical": 3.182,
+      "zero_variance": false,
+      "separated": true,
+      "exact_sign_flip_p": 0.125,
+      "t_p_df2": null
+    },
+    "M2-without-tuning": {
+      "n": 2,
+      "seeds": [
+        5301,
+        5302
+      ],
+      "a_values": [
+        0.9520139217376709,
+        0.9523431574304898
+      ],
+      "b_values": [
+        0.9496169293920199,
+        0.9462730899453163
+      ],
+      "a_mean": 0.9521785395840803,
+      "b_mean": 0.9479450096686681,
+      "differences": [
+        -0.002396992345650939,
+        -0.006070067485173469
+      ],
+      "mean": -0.004233529915412204,
+      "sd": 0.0025972563389641055,
+      "sem": 0.0018365375697612651,
+      "t": -2.305169240813586,
+      "df": 1,
+      "ci95": [
+        -0.027568576276798838,
+        0.01910151644597443
+      ],
+      "t_critical": 12.706,
+      "zero_variance": false,
+      "separated": false,
+      "exact_sign_flip_p": 0.5,
+      "t_p_df2": null
+    }
+  },
+  "round01_context": [
+    {
+      "study": "cheap",
+      "spec": "adamw",
+      "budget": 32,
+      "batch": 48,
+      "lr": 0.001,
+      "auxiliary_rate": "missing",
+      "lines": [
+        217,
+        218,
+        219,
+        220,
+        221,
+        222
+      ],
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "mean": 1.1158623759945234,
+      "sd": 0.008252055878179341,
+      "wall_range": [
+        31.913029499992263,
+        32.04529010003898
+      ]
+    },
+    {
+      "study": "cheap",
+      "spec": "ns:5",
+      "budget": 32,
+      "batch": 48,
+      "lr": 0.01,
+      "auxiliary_rate": "missing",
+      "lines": [
+        211,
+        212,
+        213,
+        214,
+        215,
+        216
+      ],
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "mean": 1.1526568980680572,
+      "sd": 0.0034611830159325995,
+      "wall_range": [
+        31.547492299985606,
+        32.40129639999941
+      ]
+    },
+    {
+      "study": "compute",
+      "spec": "adamw",
+      "budget": 120,
+      "batch": 384,
+      "lr": 0.001,
+      "auxiliary_rate": 0.001,
+      "lines": [
+        245,
+        246,
+        247,
+        248
+      ],
+      "seeds": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "mean": 1.0909136933585009,
+      "sd": 0.00609540080175766,
+      "wall_range": [
+        120.82519329997012,
+        125.94080630003009
+      ]
+    },
+    {
+      "study": "compute",
+      "spec": "muon",
+      "budget": 120,
+      "batch": 384,
+      "lr": 0.02,
+      "auxiliary_rate": 0.003,
+      "lines": [
+        241,
+        242,
+        243,
+        244
+      ],
+      "seeds": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "mean": 1.0213349167257548,
+      "sd": 0.003644842865513593,
+      "wall_range": [
+        120.33472310000798,
+        125.63490230002208
+      ]
+    }
+  ]
+}
