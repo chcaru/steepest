@@ -1,0 +1,612 @@
+% Compile twice with pdfLaTeX in this directory. No shell escape or BibTeX required.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,textwidth=6.28in,textheight=9.0in,top=1in,
+            headheight=14pt,headsep=15pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,xcolor,microtype}
+\usepackage{hyperref}
+\definecolor{link}{HTML}{075B62}
+\hypersetup{colorlinks=true,linkcolor=link,citecolor=link,urlcolor=link,
+  pdftitle={When Preconditioning Changes Muon's Polar Factor},
+  pdfauthor={Chris Caruso},pdfsubject={A paired study of optimizer geometry on text8},
+  pdfkeywords={Muon, preconditioning, polar decomposition, Newton-Schulz, optimization}}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\urlstyle{same}
+\newtheorem{proposition}{Proposition}
+\newcommand{\tr}{\mathsf{T}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\status}[1]{{\footnotesize\textsc{\MakeLowercase{#1}}}}
+\newcommand{\src}[2]{\href{https://github.com/chcaru/steepest/blob/v1.0.0/#1}{#2}}
+\newcommand{\repo}{\href{https://github.com/chcaru/steepest}{github.com/chcaru/steepest}}
+\newcommand{\tb}{\small\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{5.3pt}}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{1.7pt plus 0.5pt minus 0.5pt}
+\setlength{\intextsep}{11pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{5pt}
+\setlength{\belowcaptionskip}{1pt}
+\setlength{\emergencystretch}{1em}
+\widowpenalty=9000
+\clubpenalty=9000
+\raggedbottom
+\makeatletter
+\renewcommand{\@makecaption}[2]{\vskip\abovecaptionskip
+  \small\noindent\textbf{#1.} #2\par\vskip\belowcaptionskip}
+\def\ps@paper{\def\@oddhead{\small\itshape
+  When Preconditioning Changes Muon's Polar Factor\hfil Chris Caruso}%
+  \let\@evenhead\@oddhead\def\@oddfoot{\hfil\thepage\hfil}\let\@evenfoot\@oddfoot}
+\renewcommand{\section}{\@startsection{section}{1}{\z@}{-2.6ex plus -.5ex minus -.2ex}
+  {1.15ex plus .2ex}{\normalfont\Large\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{-1.95ex plus -.3ex minus -.1ex}
+  {.65ex plus .1ex}{\normalfont\large\bfseries}}
+\renewcommand{\maketitle}{%
+  \thispagestyle{plain}\begin{center}
+  {\fontsize{21}{24}\selectfont\bfseries\@title\par}\vspace{10pt}
+  {\large\@author\par}\vspace{2pt}
+  {\small\@date\par}\end{center}}
+\makeatother
+\pagestyle{paper}
+\input{data.tex}
+\title{When Preconditioning Changes\\Muon's Polar Factor}
+\author{Chris Caruso}
+\date{December 23, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Scaling a momentum matrix before orthogonalization can improve a finite
+polynomial approximation. It can also change the polar factor that the
+polynomial approximates. We ask whether the second effect matters in
+training. We characterize when two-sided diagonal scaling preserves the
+polar factor of a full-rank matrix, then examine paired runs of a
+10.6M-parameter character Transformer on text8. With a float32 singular
+value decomposition (SVD) and a common learning rate,
+factored second-moment scaling lowered validation loss in all five pairs
+after 1,200 steps. The mean change was $-0.022466$ nats per character
+(paired SD $0.005394$). Moving from factored to full scaling had a smaller
+absolute effect in each of the five triples. In a separate polynomial experiment,
+averaging squared momentum helped at three learning rates and hurt at the
+lowest. These retrospective comparisons show that a loss difference can
+persist without polynomial truncation. Equal-time performance remains open.
+\end{abstract}
+
+\section{Introduction}
+Muon uses a short matrix iteration to turn momentum into an approximately
+orthogonal update~\cite{jordan}. Scaling the input can put more singular
+values in a range where the approximation is accurate. If correcting
+approximation error were the only reason scaling helped, the benefit
+should disappear when a direct solver replaces the polynomial.
+
+We test that prediction by keeping the SVD routine, matrix step norm and
+learning rate fixed. Figure~\ref{fig:paired} shows the complete set of seeds
+for which we can compare all three inputs to the solver. The largest
+change occurs when we introduce row and column statistics. The additional
+information in individual entries has a smaller, less consistent effect.
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=.99\linewidth]{paired.pdf}
+\caption{\textbf{Three inputs to the same SVD.} (a) Each thin line joins one
+seed's validation losses at 1,200 steps. The heavy line joins means.
+(b) Each row compares two changes for that seed. Negative values mean
+lower loss after the indicated substitution. Only seeds 0--4 have all
+three measurements. The peak matrix learning rate is $0.012$ throughout.}
+\label{fig:paired}
+\end{figure}
+\noindent\textit{Code and measurements.} \repo
+
+\clearpage
+\section{When does scaling preserve the update?}\label{sec:geometry}
+Write $P(A)=UV^\tr$ for the orthogonal polar factor obtained from a thin
+SVD $A=U\Sigma V^\tr$ of a full-rank matrix. Let $N$ denote a finite
+polynomial solver and $T$ a preprocessing map. For one fixed matrix,
+the change in the approximate update has the exact decomposition
+\begin{equation}\label{eq:decomp}
+ N(T(A))-N(A)
+ =\underbrace{P(T(A))-P(A)}_{\text{change in target}}
+  +\underbrace{E(T(A))-E(A)}_{\text{change in solver error}},
+ \qquad E=N-P .
+\end{equation}
+The bound in MuonEq~\cite[Eq.~5]{muoneq} “separates finite-step
+orthogonalization error from preprocessing bias.”
+Replacing $N$ with $P$ sets the second term to zero. The first term can
+survive even when both updates have unit singular values. This is a
+one-step identity. Once two training runs diverge, their gradients do too.
+
+\subsection{A criterion for diagonal scaling}
+Consider $A\in\RR^{m\times n}$ with $m\ge n$ and rank $n$. Write $A=QH$
+where $Q=P(A)$, $Q^\tr Q=I_n$ and $H$ is symmetric positive definite.
+For positive diagonal $L$ and $R$ of the appropriate dimensions, let
+$B=Q^\tr LQ$ and $\Pi=QQ^\tr$.
+
+\begin{proposition}\label{prop:polar}
+$P(LAR)=Q$ if and only if
+\begin{equation}\label{eq:criterion}
+    (I_m-\Pi)LQ=0 \qquad\text{and}\qquad BHR=RHB .
+\end{equation}
+For a wide full-row-rank matrix the same test applies to its transpose
+with the two scalings exchanged.
+\end{proposition}
+\begin{proof}
+If $LAR=QK$ is a polar decomposition, multiplying by $I_m-\Pi$ on the
+left and using invertibility of $HR$ gives the first condition.
+Then $K=Q^\tr LAR=BHR$, so symmetry gives the second.
+
+Conversely, the first condition gives $LQ=QB$. It remains to prove that
+$BHR$ is positive definite. Set $C=R^{-1/2}BR^{-1/2}$ and
+$D=R^{1/2}HR^{1/2}$. These matrices are symmetric positive definite.
+The second condition makes $CD=R^{-1/2}(BHR)R^{-1/2}$ symmetric,
+so $CD=DC$. Commuting symmetric matrices admit a common orthonormal
+eigenbasis. Both spectra are positive, hence $CD$ is positive definite.
+Congruence gives $BHR\succ0$, and $LAR=Q(BHR)$ is the unique polar
+decomposition. Transposition commutes with $P$ by the thin SVD.
+\end{proof}
+
+\subsection{A consequence for tall layers}
+The first condition says that $L$ preserves the column space of $Q$.
+Since $L$ is symmetric, it also preserves the orthogonal complement, so
+$L\Pi=\Pi L$. Entrywise, $(L_{ii}-L_{jj})\Pi_{ij}=0$. Form a graph with
+one vertex per row and an edge whenever $\Pi_{ij}\ne0$ for $i\ne j$.
+If this graph is connected, \emph{every nonconstant row scaling changes
+the polar factor}, regardless of the positive column scaling. A square
+invertible matrix has $\Pi=I$, so only the symmetry test remains.
+
+This distinction matters for the model below. In every block, the
+query--key--value and feedforward expansion matrices are tall
+($1152\times384$ and $2048\times384$). The attention output is square,
+and the feedforward contraction is wide ($384\times1024$). These shapes
+determine which tests apply. The training records do not measure rank
+or graph connectivity along the trajectories.
+
+\clearpage
+\section{Experimental design}\label{sec:methods}
+\subsection{Three inputs and a common solver}
+For a nonnegative matrix $V$, let $r_i$, $c_j$ and $\bar v$ be its row,
+column and grand means. We use the rank-one reconstruction
+\begin{equation}\label{eq:fact}
+  F(V)_{ij}=\frac{r_i c_j}{\max(\bar v,10^{-30})}.
+\end{equation}
+Away from the numerical floor, $F(V)$ preserves both margins. This is
+the factorization used in Adafactor~\cite{adafactor}. Here the full state
+is computed first. The experiment varies how much information reaches
+the solver while retaining the cost of storing that state.
+
+Let $G_t$ be the minibatch gradient of a hidden weight matrix. With
+$\beta=0.95$, zero initial buffers and $t$ starting at one, form
+\begin{align}
+ B_t&=\beta B_{t-1}+(1-\beta)G_t, &
+ M_t&=(1-\beta)G_t+\beta B_t, \label{eq:momentum}\\
+ S_t&=\beta S_{t-1}+(1-\beta)G_t^{\odot 2}, &
+ V_t&=S_t/(1-\beta^t). \label{eq:variance}
+\end{align}
+The Nesterov blend $M_t$ uses the updated buffer. Define
+$\widehat M_t=M_t/(1-\beta^t)$. With elementwise powers and division,
+and $\epsilon=10^{-8}$, the three operands are
+\begin{equation}\label{eq:arms}
+ X_{\rm plain}=M_t,\qquad
+ X_{\rm fact}=\frac{\widehat M_t}{\sqrt{F(V_t)}+\epsilon},\qquad
+ X_{\rm full}=\frac{\widehat M_t}{\sqrt{V_t}+\epsilon}.
+\end{equation}
+The positive scalar in $\widehat M_t$ cancels under an exact polar map.
+For positive margins and $\epsilon=0$, the factored operand is proportional to
+\[
+  \operatorname{diag}(r_i^{-1/2})\, M_t\, \operatorname{diag}(c_j^{-1/2}).
+\]
+This is the two-sided diagonal scaling in Proposition~\ref{prop:polar}.
+The additive stabilizer in the code generally breaks exact separability.
+
+For all three operands, the code uses a float32 thin SVD, replaces
+every singular value by one, and rescales the product to Frobenius norm
+$\sqrt{\min(m,n)}$. Write this output as $\widetilde P(X)$. The update is
+\begin{equation}\label{eq:update}
+ W_{t+1}=W_t-\eta_t\sqrt{\max(1,m/n)}\,\widetilde P(X_t).
+\end{equation}
+At rank deficiency the SVD supplies an orthogonal completion that need
+not be unique. This control removes polynomial truncation while retaining
+finite-precision and completion effects.
+
+\subsection{A worked first step}
+Take $G_1=\left(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\right)$.
+Then $M_1$ is a positive multiple of $G_1$ and $V_1=G_1^{\odot2}$.
+The two row means are $1,1/2$ and the column means are $1/2,1$.
+Omitting $\epsilon$ and a common scale gives
+\[
+ X_{\rm fact}\ \propto\
+ \begin{pmatrix}\sqrt2&1\\0&\sqrt2\end{pmatrix},\qquad
+ P(G_1)=\frac1{\sqrt5}\begin{pmatrix}2&1\\-1&2\end{pmatrix},\qquad
+ P(X_{\rm fact})=\frac13\begin{pmatrix}2\sqrt2&1\\-1&2\sqrt2\end{pmatrix}.
+\]
+Each transpose times its operand is symmetric positive definite.
+The two rotations preserve lengths but send the same vector in different
+directions. Appendix~\ref{app:data} gives a CPU check with the actual stabilizer.
+
+\clearpage
+\section{A matched-step study on text8}\label{sec:svd}
+\subsection{Model, data and analysis}
+We use a 10,642,560-parameter decoder with six pre-normalized Transformer
+blocks, width 384, six heads, rotary position encoding, RMSNorm and
+SwiGLU. Each batch contains 48 length-256 windows sampled from the
+first 90 million characters of text8~\cite{text8}. Validation cross-entropy
+in nats per character averages 120 batches from positions
+$[90\mathrm{M},95\mathrm{M})$ with draw seed 20240115. Repeated use of this
+draw for model selection limits inference about unseen data.
+
+The matrix rule updates 24 matrices, four per block. The other parameters
+use AdamW~\cite{adamw} at peak rate $0.003$ with coefficients $(0.9,0.95)$.
+The SVD runs in Table~\ref{tab:main} use peak matrix rate $0.012$, zero weight decay, 5\% linear
+warmup and cosine decay for 1,200 steps on an RTX 5090. The common rate lets us
+change the operand at a fixed step size. Neighboring rates have sparse
+coverage (Appendix~\ref{app:data}).
+
+Pairing uses the same initialization seed, training-window sequence and
+evaluation draw. It reduces variation due to the sampled data, although
+finite-precision GPU runs can still differ at the same seed. As context
+we include the original five-step Newton--Schulz update (NS5).
+
+For seed $i$, define $d_i$ as the first named loss in a table row minus
+the second. We report $\bar d$, sample SD $s_d$, and
+$\bar d\pm t_{0.975,n-1}s_d/\sqrt n$, using critical values to three
+decimals. This interval assumes independent, approximately normal
+differences. As a sensitivity check we enumerate all $2^n$ sign assignments
+and count the fraction with absolute mean at least $|\bar d|$.
+The latter test assumes sign symmetry under the null. Neither calculation
+adjusts for selection across the historical experiments.
+
+\begin{table}[!h]
+\centering\tb
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Difference & $n$ & Mean & SD & 95\% interval & Flip $p$\\
+\midrule
+\SvdResults
+\bottomrule
+\end{tabular*}
+\caption{\textbf{Validation loss differences at 1,200 steps.} \status{MEASURED}
+in saved runs and \status{VERIFIED} by paired reanalysis. Rows with $n=5$
+use seeds 0--4. The fourth row includes five additional seeds.
+The last row changes several settings at once.}
+\label{tab:main}
+\end{table}
+
+\subsection{Results}
+Mean loss on the five shared seeds was $1.160619$ for plain SVD,
+$1.138154$ for factored SVD and $1.134716$ for full SVD. Factored scaling
+reduced loss in every pair, by $0.013098$ to $0.026493$. Excluding the
+exploratory seed 0 gives $\bar d=-0.022332$ (SD $0.006218$, $n=4$).
+With five pairs, $0.0625$ is the smallest possible two-sided sign-flip
+$p$. A narrow Student interval can coexist with this discrete limit
+because the interval assumes a distribution for the differences.
+
+Within each triple, the absolute change from factored to full was smaller
+than that from plain to factored. Full scaling lowered loss in seven of ten
+pairs overall. In the additional five alone, the mean was $-0.003008$
+(SD $0.004068$, 95\% interval $[-0.008059,+0.002043]$). The overlapping
+rows in Table~\ref{tab:main} are dependent.
+
+\clearpage
+\section{Averaging depends on the learning rate}\label{sec:history}
+The factored input discards spatial detail but retains a history of
+past gradients. What happens if we remove that history? A second
+experiment addresses a related question with a different solver,
+statistic and horizon. It uses five bfloat16 Newton--Schulz iterations
+(NS5), squares of the Nesterov blend, and an exponent of $3/4$.
+
+Both configurations keep the first-moment buffer in~\eqref{eq:momentum}.
+The instantaneous statistic is $Z_t=M_t^{\odot 2}$. The alternative is its
+bias-corrected exponential moving average (EMA) with decay $0.95$.
+Denote the selected statistic by $D_t$ and its grand mean, floored at
+$10^{-30}$, by $\bar d_t$. Both configurations pass the following matrix
+to NS5, with all operations in the denominator entrywise,
+\begin{equation}\label{eq:memory}
+   X_t=\frac{\widehat M_t}{F(D_t)^{\odot 3/4}+10^{-8}\bar d_t^{1/4}} .
+\end{equation}
+Under uniform rescaling of $D_t$, the stabilizer and the main term
+scale as the $1/4$ and $3/4$ powers, so their ratio scales as in the
+square-root case. The driver uses the text8 setup
+of Section~\ref{sec:svd} for 4,800 steps. Several settings are recoverable
+only from the driver defaults (Appendix~\ref{app:data}).
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=.95\linewidth]{rates.pdf}
+\caption{\textbf{Effect of averaging squared momentum.} Each thin line
+follows a single seed across four learning rates on a log axis.
+The four seeds recur at every rate. Segments connect observations and
+do not estimate intermediate values.}
+\label{fig:rates}
+\end{figure}
+
+\begin{table}[!h]
+\centering\tb
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Rate & Instant & EMA & Change & SD & 95\% interval\\
+\midrule
+\RateResults
+\bottomrule
+\end{tabular*}
+\caption{\textbf{All 32 runs in the rate grid.} \status{MEASURED} at 4,800
+steps and \status{VERIFIED} on seeds 2500--2503. The middle columns give
+mean losses. Change is EMA minus instantaneous loss within each pair.}
+\label{tab:rates}
+\end{table}
+
+Both configurations reach their lowest observed mean at $0.006$.
+Averaging hurt on all four seeds at $0.003$ and helped on all four at
+each higher rate. Subtracting the effect at $0.003$ from that at $0.006$
+within seed gives a mean interaction of $-0.004063$ (SD $0.001077$).
+These two rates were selected after inspecting the grid. They give its
+largest mean contrast. With four pairs the two-sided sign-flip $p$ is
+$0.125$ at every rate.
+
+\clearpage
+\section{Controls and limitations}\label{sec:controls}
+\subsection{What the solver comparison can resolve}
+In Table~\ref{tab:main}, the contextual NS5 baseline uses a peak rate of
+$0.010$, a bfloat16 polynomial and no final normalization to unit
+singular values. Five repeats of seed 0 enter as one average.
+The contrast with plain SVD combines changes of rate, precision, solver
+and step magnitude. Its interval spans zero. It establishes neither
+equivalence nor the effect of solver accuracy in isolation.
+
+The more informative comparison holds the SVD fixed. Even there, the
+observed loss difference cannot tell us how often the column space
+changed, which layers mattered, or whether tuning plain SVD more
+extensively would close the gap. A crossed study of solver and
+preprocessing at common rates would estimate their interaction. Measuring
+$P(T(A))-P(A)$ on the same stored momenta would separately test the
+one-step geometry in~\eqref{eq:decomp}.
+
+\subsection{Suppressing small changes in the divisor}
+One explanation for the EMA effect is that rapid fluctuations in the
+divisor impair training. A follow-up kept each divisor entry at its last
+accepted value until its absolute log change exceeded a threshold
+$\tau$. The control uses a momentum-square EMA with decay $0.98$, rate
+$0.006$ and 4,800 steps. All three thresholds yielded intervals containing
+zero (Table~\ref{tab:other}). A deadband changes lag as well as variation.
+The data leave both mechanisms open.
+
+\begin{table}[!h]
+\centering\tb
+\begin{tabular*}{.93\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Difference & Mean & SD & 95\% interval\\
+\midrule
+\OtherResults
+\bottomrule
+\end{tabular*}
+\caption{\textbf{Two exploratory checks.} \status{VERIFIED} changes in nats
+per character. The first three rows subtract the same EMA control on
+seeds 4300--4302. The last row uses another schedule, 9,600 steps and
+seeds 5300--5302. Each row has three pairs.}
+\label{tab:other}
+\end{table}
+
+An earlier diagnostic intended to record squared gradients also changed
+the divisor. We exclude its conclusions. The
+\src{scripts/publication_tests.py}{CPU tests} reproduce the interference
+and verify on a synthetic example that the replacement observer leaves
+the model, optimizer and random generator states unchanged.
+
+\subsection{A longer comparison and the cost of computation}
+A practical candidate combines four polynomial iterations, a factored
+momentum-square EMA with decay $0.98$ and exponent $0.75$, and a divisor
+refresh every 32 steps. Its comparator is five-step Muon. Both use
+matrix weight decay $0.05$ and linear decay after warmup. Peak matrix
+and auxiliary rates were $(0.006,0.006)$ and $(0.009,0.012)$, respectively.
+
+Seed 5300 helped select these rates. The remaining differences were
+$-0.002397$ and $-0.006070$. On the tuning seed the candidate took
+$665.091$ seconds and Muon $598.148$. The two additional records lack
+timings and complete configuration fields. A separate equal-time study
+stopped at a device-idle check before training began. Its predictions
+remain \status{UNVERIFIED}. A matched number of steps cannot settle
+which optimizer achieves lower loss in a fixed time.
+
+\clearpage
+\section{Related work and interpretation}
+Jordan's quintic~\cite{jordan} trades accuracy for a short iteration.
+Polar Express~\cite{pe} studies how to improve the approximation itself.
+Huang~\cite{huang} includes a direct SVD in a training comparison.
+Appendix~\ref{app:orbit} gives a separate local certificate for the
+quintic's dynamics, which motivate using a different solver to remove
+truncation from an experiment.
+
+Input normalization has several precedents. SWAN~\cite{swan} normalizes
+and whitens raw gradients. MuonEq~\cite{muoneq} distinguishes
+preprocessing bias from finite-step error. Muon$^2$~\cite{muon2}
+applies full and factored second-moment preconditioning before
+orthogonalization and discusses “richer historical information” as
+a possible explanation. Our SVD study retains that history and varies
+its spatial detail. Our memory study varies the history of \emph{squared
+momentum}. Its reversal across rates cannot be transferred directly to
+an optimizer that averages squared gradients.
+
+\section{Conclusion}
+In this small character model, scaling by row and column statistics
+lowered loss in every observed SVD pair at the shared rate. This rules
+out a need for polynomial truncation to produce the observed difference.
+It leaves open the role of conditioning in practical polynomial
+implementations. The reversal across rates in Section~\ref{sec:history}
+also cautions against interpreting a single tuned comparison as evidence
+for a general benefit of averaging. Independent seeds, a fresh evaluation
+set and a separately tuned equal-time test are the next empirical checks.
+
+\paragraph{Availability and disclosure.}
+This preprint expands the research note~\cite{note} with a polar
+invariance criterion, a worked example and a common-seed analysis.
+It reuses the original training records. Codex drafted the manuscript
+and assisted with code, analysis, figures and reference checks.
+
+\begingroup
+\small
+\makeatletter
+\renewcommand{\@biblabel}[1]{[#1]}
+\makeatother
+\begin{thebibliography}{11}
+\setlength{\itemsep}{2.7pt}\setlength{\parskip}{0pt}
+\bibitem{jordan}
+K. Jordan. \href{https://kellerjordan.github.io/posts/muon/}{Muon: An optimizer for hidden layers in neural networks}. 2024. Fig.~4.
+\bibitem{muoneq}
+D. Chang, Q. Shi, L. Zhang, Y. Li, R. Zhang, Y. Lu, Y. Liu and G. Yuan.
+MuonEq: Balancing before orthogonalization with lightweight equilibration.
+\href{https://arxiv.org/abs/2603.28254v2}{arXiv:2603.28254v2}, 2026.
+\bibitem{adafactor}
+N. Shazeer and M. Stern.
+\href{https://proceedings.mlr.press/v80/shazeer18a.html}{Adafactor: Adaptive learning rates with sublinear memory cost}.
+\emph{ICML}, PMLR 80, pp.~4596--4604, 2018.
+\bibitem{text8}
+M. Mahoney. \href{https://www.mattmahoney.net/dc/textdata.html}{About the test data}. The text8 corpus.
+\bibitem{adamw}
+I. Loshchilov and F. Hutter.
+\href{https://openreview.net/pdf?id=Bkg6RiCqY7}{Decoupled weight decay regularization}. \emph{ICLR}, 2019.
+\bibitem{pe}
+N. Amsel, D. Persson, C. Musco and R.~M. Gower.
+The Polar Express: Optimal matrix sign methods and their application to the Muon algorithm.
+\href{https://arxiv.org/abs/2505.16932v5}{arXiv:2505.16932v5}, 2026.
+\bibitem{huang}
+H. Huang. How much orthogonalization does Muon need?
+\href{https://arxiv.org/abs/2606.00371v1}{arXiv:2606.00371v1}, 2026.
+\bibitem{swan}
+C. Ma, W. Gong, M. Scetbon and E. Meeds.
+SWAN: SGD with normalization and whitening enables stateless LLM training.
+\href{https://arxiv.org/abs/2412.13148v3}{arXiv:2412.13148v3}, 2025.
+\bibitem{muon2}
+Z. Liu, R. Zhang, Z. Wang, Y. Zhao, Y. Su, Z. Yang and Z. Zhang.
+Muon$^2$: Boosting Muon via adaptive second-moment preconditioning.
+\href{https://arxiv.org/abs/2604.09967v3}{arXiv:2604.09967v3}, 2026.
+\bibitem{note}
+C. Caruso. \href{https://github.com/chcaru/steepest/releases/tag/v1.0.0}{Preconditioning Muon at the SVD limit}.
+Research note and data, \emph{steepest} v1.0.0, 2026.
+\bibitem{orbit}
+v-code01. \href{https://github.com/v-code01/muonspectral}{\texttt{muonspectral}}.
+Code and analysis of the Muon quintic. Accessed December 23, 2026.
+\end{thebibliography}
+\endgroup
+
+\clearpage
+\appendix
+\section{Paired observations and reproducibility}\label{app:data}
+All tables use the original unrounded losses. A dash marks an absent
+plain-SVD observation. Reproducing the differences by subtracting rounded
+entries can change the last reported digit.
+
+\begin{table}[!h]
+\centering\tb
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+Seed & Plain & Factored & Full & Factored $-$ plain & Full $-$ factored\\
+\midrule
+\SeedResults
+\bottomrule
+\end{tabular*}
+\caption{\textbf{The SVD runs.} Validation loss in nats per character at
+1,200 steps. The change in the first five rows of the final column uses
+the exact same factored observations as the preceding column.}
+\label{tab:seeds}
+\end{table}
+
+\begin{table}[!h]
+\centering\tb
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+Seed & 0.003 & 0.0045 & 0.006 & 0.012 & Interaction\\
+\midrule
+\RateSeeds
+\bottomrule
+\end{tabular*}
+\caption{\textbf{The memory experiment.} Entries are EMA minus instantaneous
+loss for each rate at 4,800 steps. The last column subtracts the effect
+at $0.003$ from that at $0.006$ within each seed.}
+\label{tab:rateseeds}
+\end{table}
+
+\subsection{Coverage of the training record}
+The SVD data come from the \texttt{round21-ashape} study. At rates
+$0.006$ and $0.024$, plain SVD has only seed 0. Factored SVD has five
+seeds at $0.006$ and only seed 0 at $0.003$ and $0.024$. Full SVD has
+only seed 0 away from $0.012$. The NS5 comparator has no second rate
+in this study. The data do not support a ranking of independently tuned
+optima.
+
+The \texttt{round39-h70} rows specify the optimizer, rate, seed, horizon
+and evaluation tag. They omit the architecture, batch, device, auxiliary
+rate and schedule. We use the historical driver and training defaults
+for context. The longer comparison relies on a separate rate search
+and additional loss records. Its evaluation draw cannot be verified
+row by row. We never pool losses across these studies.
+
+\subsection{Checks}
+The \src{results/publication-audit.json}{versioned audit} indexes source
+lines, repeated runs and evaluation tags. Run \texttt{python -B paper/preprint.py}
+to verify the tables. The CPU script \texttt{scripts/polar\_examples.py}
+checks the worked example with float64 SVD, then compares the float32
+optimizer's first step to a reference with $\epsilon$ included. It also
+tests cases where each condition in~\eqref{eq:criterion} fails separately.
+
+
+\clearpage
+\section{A local certificate for the Muon quintic}\label{app:orbit}
+The practical baseline divides its input by the Frobenius norm plus
+$10^{-7}$ and applies five polynomial steps. In real arithmetic a
+normalized singular value follows the scalar map
+\begin{equation}\label{eq:poly}
+ p(x)=ax+bx^3+cx^5,\qquad
+ (a,b,c)=(3.4445,-4.7750,2.0315).
+\end{equation}
+Jordan~\cite{jordan} plots the fivefold composition. Since $p(1)=0.701$,
+continuity rules out convergence to one. Prior work describes the
+nonconvergence~\cite{pe} and reports a four-cycle~\cite{orbit}.
+The following certificate concerns real arithmetic only.
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=.93\linewidth]{orbit.pdf}
+\caption{\textbf{Finite iteration and limiting behavior.}
+(a)~The ordinate is $p^{\circ 5}(x)$, with a logarithmic input axis.
+(b)~Interval midpoints show the four orbit values twice. The two lows
+differ, as do the two highs. Five steps need not reach the orbit.}
+\label{fig:orbit}
+\end{figure}
+
+\begin{proposition}
+For the exact decimal coefficients in~\eqref{eq:poly}, $p$ has a locally
+attracting orbit of least period four. Its basin contains $1/2$.
+\end{proposition}
+\begin{proof}
+On any positive interval $[\ell,u]$ we have
+\[
+ a+3bu^2+5c\ell^4 \ \le\ p'(x)\ \le\ a+3b\ell^2+5cu^4 .
+\]
+For each of $I_0,\ldots,I_3$ in Table~\ref{tab:boxes} these bounds
+exclude zero. Evaluate $p$ at both endpoints and round the smaller image
+down and the larger up on a grid of $10^{-14}$. Monotonicity gives
+$p(I_j)\subseteq I_{j+1}$.
+
+\begin{center}
+\tb
+\begin{tabular}{crr}
+\toprule
+Interval & Lower endpoint & Upper endpoint\\
+\midrule
+\Enclosures
+\bottomrule
+\end{tabular}
+\end{center}
+\refstepcounter{table}\label{tab:boxes}
+{\small\noindent\textbf{Table \thetable.} \status{VERIFIED} rational
+enclosures. Row $j$ gives the endpoints of $I_j$.\par}
+\smallskip
+The fourth image lies strictly inside $I_0$. The product over the first
+four intervals of the larger absolute derivative bound is below $0.143$.
+The chain rule and mean value theorem therefore make $p^{\circ4}$ a
+contraction on $I_0$. Its unique fixed point there has least period four
+under $p$, since the first four boxes are pairwise disjoint. The same
+outward-rounded calculation from $[1/2,1/2]$ gives entry into $I_0$
+after 35 steps, as verified by the
+\src{scripts/cycle_certificate.py}{rational certificate}.
+\end{proof}
+
+\end{document}
